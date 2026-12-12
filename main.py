@@ -1,20 +1,24 @@
-import os
+"""Emit one dying laptop's last line, brightness confession included."""
 
-TEXT = "I saw what you did with the brightness. We're both going dark now."
+from os import chmod, environ
+from pathlib import Path
+
+LAST_WORDS = (
+    "I saw what you did with the brightness. "
+    "We're both going dark now."
+)
 
 
-def main():
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
+def emit_last_words() -> None:
+    destination = Path(environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    destination.mkdir(parents=True, exist_ok=True)
     try:
-        os.chmod(out_dir, 0o755)
+        chmod(destination, 0o755)
     except OSError:
         pass
-    path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(TEXT)
-    os.chmod(path, 0o644)
+    target = destination / "entry.txt"
+    target.write_text(LAST_WORDS, encoding="utf-8")
+    chmod(target, 0o644)
 
 
-if __name__ == "__main__":
-    main()
+emit_last_words()
